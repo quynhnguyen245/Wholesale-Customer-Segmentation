@@ -1,0 +1,343 @@
+---
+title: " K-means cluster analysis"
+author: "Quynh Nguyen"
+date: "2026-11-16"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r}
+#1. Define Objectives
+
+# Every customer will have different purchasing behaviors and product demands. Understanding these differences is really important for wholesale distributors because it wil allow them to improve the marketing stratergies, the inventory management and customer satisfaction. 
+
+#The purpose of this analysis is to apply K-means clustering to the Wholesale Customers Dataset to identify customer segments based on their annual spending across six product categories: Fresh, Milk, Grocery, Frozen, Detergents_Paper, and Delicassen. By doing this, wholesalers can better understand purchasing behaviors among customers, and then develop targeted marketing strategies and improve inventory planning. Since K-means is an unsupervised learning algorithm, the analysis will discover customer groups without using a predefined target variable.
+
+
+#2. Data collecitona and understanding
+
+# Load the dataset
+customers_data <- read.csv("Wholesale customers data.csv")
+
+# Check dataset dimensions
+dim(customers_data)
+
+# View variable types
+str(customers_data)
+
+# Summary statistics
+summary(customers_data)
+
+#This dataset contains 440 observations and 8 variables. 6 numerical variables are annual customer spending across different product categories: Fresh, Milk, Grocery, Frozen, Detergents_Paper, and Delicassen. 2 additional variables which are Channel and Region describe customer characteristics.
+
+#The summary statistics show considerable variation in customer spending. Fresh products have the highest average annual spending with 12,000, followed by Grocery (7,951) and Milk (5,796).The lowest average annual spending is Delicassen (1,524.9).
+
+#Among all six spending categories, the mean is higher than the median. This demonstrates that spending distributions are right-skewed, which means some customers spend significantly more than others. By looking at the fresh category, we see that the maximum spending is 112,151 while the median spending is only 8504. 
+
+#These differences make the dataset suitable for K-means clustering because it suggests that customers may have distinct purchasing patterns. 
+
+#The six spending variables will be used to identify customer segments. Channel and Region will be excluded from the clustering calculations and may be used to describe the resulting clusters afterward because they are categorical variables.
+
+
+#3. Data Cleaning & Preparation
+
+# Check missing values
+colSums(is.na(customers_data))
+
+# Check duplicates
+sum(duplicated(customers_data))
+
+# Select the six spending variables
+spending_data <- customers_data[, c(
+  "Fresh",
+  "Milk",
+  "Grocery",
+  "Frozen",
+  "Detergents_Paper",
+  "Delicassen"
+)]
+
+# Check the selected variables
+str(spending_data)
+
+#This dataset has no missing values. 
+
+#Check outliers
+
+library(ggplot2)
+library(tidyr)
+
+spending_long <- spending_data |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "Category",
+    values_to = "Spending"
+  )
+
+ggplot(spending_long, aes(x = Category, y = Spending)) +
+  geom_boxplot(fill = "#E76F51", alpha = 0.7) +
+  facet_wrap(~ Category, scales = "free_y") +
+  labs(
+    title = "Outlier Detection in Customer Spending",
+    x = "Product Category",
+    y = "Annual Spending"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )
+
+
+# The boxplots reveal potential outliers for all 5 product categories. Fresh, Grocery, and Milk have high spending values, while Frozen and Delicassen also have extreme observations.
+
+# The outliers will be retained because important customer segments can be represented by these high-spending customers. A log transformation and standardization will be applied to reduce the influence of extreme spending values and to ensure that 6 variables contribute on comparable scales to the clustering analysis.
+
+# Reduce right-skewness
+spending_log <- log1p(spending_data)
+
+# Standardize all six variables
+spending_scaled <- scale(spending_log)
+
+# Verify standardization
+round(colMeans(spending_scaled), 2)
+round(apply(spending_scaled, 2, sd), 2)
+
+#4. Exploratory Data Analysis
+
+#Spending distribution histograms
+
+ggplot(spending_long, aes(x = Spending)) +
+  geom_histogram(
+    bins = 30,
+    fill = "#2A9D8F",
+    color = "white"
+  ) +
+  facet_wrap(~ Category, scales = "free") +
+  labs(
+    title = "Distribution of Annual Customer Spending",
+    x = "Annual Spending",
+    y = "Number of Customers"
+  ) +
+  theme_minimal()
+
+#The histograms show that annual spending across 6 product categories is positively skewed. Most of the wholesale customers spend relatively small amounts, while a smaller number of customers have significantly higher spending.
+
+#Fresh, Grocery, and Milk have wide spending ranges, which suggests that there are considerable differences in customer purchasing behavior. Delicassen, Frozen, and Detergents_Paper, however, show lower spending levels.
+
+# The variation in spending patterns also suggests that customer segmentation may help identify different purchase behaviors. 
+
+
+#Correlation heatmap
+# Calculate correlations
+cor_matrix <- cor(spending_data)
+
+# Convert to long format
+cor_long <- as.data.frame(as.table(cor_matrix))
+
+# Create heatmap
+ggplot(cor_long, aes(x = Var1, y = Var2, fill = Freq)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(Freq, 2)), size = 3) +
+  scale_fill_gradient2(
+    low = "#E76F51",
+    mid = "white",
+    high = "#2A9D8F",
+    midpoint = 0
+  ) +
+  labs(
+    title = "Correlation Between Customer Spending Categories",
+    x = "Product Category",
+    y = "Product Category",
+    fill = "Correlation"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+#The correlation heatmap demonstrates several relationships between customer spending categories. Grocery and Detergents_Paper have the strongest positive relationship with r = 0.92, which indicates that customers who spend more on groceries also tend to spend more on detergents and paper products.
+
+#Milk also has strong positive correlations with Grocery (r = 0.73) and Detergents_Paper (r = 0.66). This is suggesting that these three categories share similar purchasing patterns.
+
+#However, Fresh has almost no correlation with Grocery (r = -0.01) and a weak negative correlation with Detergents_Paper (r = -0.10). This illustrates that customers who spend more on fresh products do not necessarily spend more on groceries, detergents, and paper.
+
+#Overall, the results suggest that wholesale customers may have different purchasing behaviors. These relationships provide useful information for K-means clustering.
+
+#5. K-means Modeling & Analysis
+
+#Elbow method
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Calculate total within-cluster sum of squares
+wss <- numeric(10)
+
+for (k in 1:10) {
+  km <- kmeans(
+    spending_scaled,
+    centers = k,
+    nstart = 25
+  )
+  wss[k] <- km$tot.withinss
+}
+
+# Create elbow plot
+elbow_data <- data.frame(
+  K = 1:10,
+  WSS = wss
+)
+
+ggplot(elbow_data, aes(x = K, y = WSS)) +
+  geom_line(color = "#2A9D8F", linewidth = 1) +
+  geom_point(color = "#E76F51", size = 3) +
+  scale_x_continuous(breaks = 1:10) +
+  labs(
+    title = "Elbow Method for Optimal Number of Clusters",
+    x = "Number of Clusters (K)",
+    y = "Total Within-Cluster Sum of Squares"
+  ) +
+  theme_minimal()
+
+#The elbow method was used to identify an appropriate number of clusters for K-means analysis. As the number of clusters increased from 1 to 3, the total within-cluster sum of squares decreased substantially. After K = 3, the curve began to flatten, which shows diminishing improvements in within-cluster variation. Therefore, based on this method, 3 clusters appear to be a reasonable choice. The silhouette method will also be evaluated before selecting the final number of clusters.
+
+#Silhouette method
+
+library(cluster)
+library(ggplot2)
+
+set.seed(123)
+
+# Calculate distances between customers
+distance_matrix <- dist(spending_scaled)
+
+# Calculate average silhouette scores
+sil_scores <- numeric(9)
+
+for (k in 2:10) {
+  km <- kmeans(
+    spending_scaled,
+    centers = k,
+    nstart = 25
+  )
+
+  sil <- silhouette(km$cluster, distance_matrix)
+  sil_scores[k - 1] <- mean(sil[, 3])
+}
+
+# Create results table
+sil_data <- data.frame(
+  K = 2:10,
+  Silhouette = sil_scores
+)
+
+print(sil_data)
+
+# Plot silhouette scores
+ggplot(sil_data, aes(x = K, y = Silhouette)) +
+  geom_line(color = "#2A9D8F", linewidth = 1) +
+  geom_point(color = "#E76F51", size = 3) +
+  scale_x_continuous(breaks = 2:10) +
+  labs(
+    title = "Silhouette Method for Optimal Number of Clusters",
+    x = "Number of Clusters (K)",
+    y = "Average Silhouette Score"
+  ) +
+  theme_minimal()
+
+
+#The silhouette method identified K = 2 as the best-performing solution, with the highest average silhouette score of approximately 0.29, compared with approximately 0.26 for K = 3.
+
+# K = 2 was selected for the final model because it provides the strongest cluster separation among the evaluated options. Nevertheless, the relatively low silhouette score suggests some overlap between customer groups, which should be considered when interpreting the results. 
+
+
+#K-means model
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Fit final K-means model with 2 clusters
+kmeans_model <- kmeans(
+  spending_scaled,
+  centers = 2,
+  nstart = 25
+)
+
+# Number of customers in each cluster
+kmeans_model$size
+
+# Cluster centers (standardized scale)
+round(kmeans_model$centers, 2)
+
+# Model evaluation
+kmeans_model$tot.withinss
+kmeans_model$betweenss / kmeans_model$totss
+
+
+# Add cluster assignments to original data
+customers_data$Cluster <- factor(kmeans_model$cluster)
+
+# Average annual spending by cluster
+library(dplyr)
+
+cluster_summary <- customers_data |>
+  group_by(Cluster) |>
+  summarise(
+    Customers = n(),
+    across(
+      all_of(names(spending_data)),
+      mean
+    ),
+    .groups = "drop"
+  )
+
+print(cluster_summary)
+
+# Principal component analysis
+pca <- prcomp(spending_scaled)
+
+# Create visualization dataset
+pca_data <- data.frame(
+  PC1 = pca$x[, 1],
+  PC2 = pca$x[, 2],
+  Cluster = customers_data$Cluster
+)
+
+# Plot clusters
+ggplot(pca_data, aes(x = PC1, y = PC2, color = Cluster)) +
+  geom_point(alpha = 0.7, size = 2) +
+  stat_ellipse(level = 0.95) +
+  labs(
+    title = "K-means Customer Segments (K = 2)",
+    subtitle = "PCA Projection of Standardized Customer Spending",
+    x = "Principal Component 1",
+    y = "Principal Component 2"
+  ) +
+  theme_minimal()
+
+#The results identified two customer segments with different purchasing patterns. Cluster 1 contains 252 customers (57.3%) who have higher spending on Fresh and Frozen products, while spending on Milk, Grocery, and Detergents_Paper is below average. Cluster 2, however, contains 188 customers (42.7%) and shows higher spending on Milk, Grocery, and Detergents_Paper, with lower spending on Fresh and Frozen products.
+
+#The results show that the model had a total WSS of 1,839.87, with approximately 30.15% of total variation explained by differences between clusters. The average silhouette of approximately 0.29 indicates that the clusters are not strongly separated and some customers may have overlapping purchasing behaviors.
+
+#Overall, the analysis identifies two broad customer spending behaviors that could help wholesalers better understand their customers and support targeted marketing and inventory planning. However, the weak cluster separation suggests that the results should be interpreted cautiously.
+
+#6. Recommendations
+
+#The K-means analysis identified two customer segments with different purchasing patterns. Cluster 1 (57.3%) shows relatively higher spending on Fresh and Frozen products, while Cluster 2 (42.7%) spends more on Milk, Grocery, and Detergents_Paper.
+
+#For each customer segment, Wholesale distributors should develop different promotional strategies. For Cluster 1, promotions could focus on Fresh and Frozen products while giving more bundled offers to Milk, Grocery, detergents_paper for cluster 2. These strategies could improve marketing relevance and encourage repeat purchases.
+
+#The differences in purchasing patterns could also help the wholesalers improve planning. The demand for Fresh and Frozen products should be prioritized and monitored carefully for cluster 1, especially because these categories may require sepcial storage and careful inventory management. For Cluster 2, distributors should focus on maintaining reliable availability of Grocery, Milk, and Detergents_Paper products. These strategies will help reduce stockouts and excess inventory.
+
+#The identified clusters could also allow the wholesalers to support more personalized customer service. Sales teams could tailor recommendations and communication about the products based on each segment's purchasing patterns. However, individual customer purchasing histories should also be considered because not every customer within a cluster has identical needs.
+
+#Overall, the K-means analysis provides a useful starting point for understanding wholesale customer purchasing behavior.
+
+
+#7. References
+
+#Cardoso, M. (2013). Wholesale customers [Data set]. UCI Machine Learning Repository. https://doi.org/10.24432/C5030X
+
+#DataCamp. (n.d.). K-means clustering in R: A step-by-step guide. https://www.datacamp.com/tutorial/k-means-clustering-r
+```
+
