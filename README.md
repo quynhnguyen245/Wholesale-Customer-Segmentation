@@ -46,18 +46,42 @@ Channel and Region were excluded from the clustering calculations because they r
 
 ### Exploratory Data Analysis
 
-- Spending distribution histograms
+- The spending distribution histograms show that annual spending across 6 product categories is posi
+tively skewed.
+
+ ![Customer Spending](Customer%20spending.png)
+ 
+ 
+
+- #The correlation heatmap demonstrates several relationships between customer 
+spending categories.
 
 
-- Correlation heatmap
+![Correlation Heatmap](Correlation%20heatmap)
+
+
+Grocery and Detergents_Paper have the strongest positive correlation (r = 0.92), indicating that customers who spend more on groceries also tend to spend more on detergents and paper products.
+
 
 ### Algorithm Selection
 
-K-Means clustering was selected because the objective was to discover customer segments without predefined labels or a target variable.
+This analysis used K-Means clustering because the objective was to discover customer segments without predefined labels or a target variable.
 
 The elbow method and silhouette method were used to determine an appropriate number of clusters.
 
-Although the elbow method suggested three clusters, the silhouette method supported two clusters. Therefore, K = 2 was selected for the final model.
+#### Elbow Method
+
+![Elbow Method](Elbow)
+
+The elbow method suggests that K = 3 is a reasonable choice because the reduction in within-cluster variation begins to diminish after three clusters.
+
+
+#### Silhouette Method
+
+![Silhouette Method](Silhouette%20Method)
+
+The silhouette method identified K = 2 as the best option, achieving the highest average silhouette score of approximately 0.29. Therefore, K = 2 was selected for the final model.
+
 
 ### R Libraries
 
