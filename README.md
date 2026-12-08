@@ -11,8 +11,7 @@ Customer segmentation using K-Means clustering in R to identify purchasing behav
 
 Every customer will have different purchasing behaviors and product demands. Understanding these differences is important for wholesale distributors because it will allow them to improve the marketing strategies, the inventory management, and customer satisfaction.
 
-The purpose of this analysis is to apply K-means clustering to the Wholesale Customers Dataset to identify customer segments based on their annual spending across six product categories: Fresh, Milk, Grocery, Frozen, Detergents_Paper, and Delicatessen. By doing this, wholesalers can better understand purchas
-ing behaviors among customers, develop targeted marketing strategies and improve inventory planning.
+The purpose of this analysis is to apply K-means clustering to the Wholesale Customers Dataset to identify customer segments based on their annual spending across six product categories: Fresh, Milk, Grocery, Frozen, Detergents_Paper, and Delicatessen. By doing this, wholesalers can better understand purchasing behaviors among customers, develop targeted marketing strategies and improve inventory planning.
 
 ## 2. Data Source and Description
 
@@ -46,8 +45,7 @@ Channel and Region were excluded from the clustering calculations because they r
 
 ### Exploratory Data Analysis
 
-- The spending distribution histograms show that annual spending across 6 product categories is posi
-tively skewed.
+- The spending distribution histograms show that annual spending across 6 product categories is positively skewed.
 
  ![Customer Spending](Customer%20spending.png)
  
@@ -80,7 +78,7 @@ The elbow method suggests that K = 3 is a reasonable choice because the reductio
 
 ![Silhouette Method](Silhouette%20Method)
 
-The silhouette method identified K = 2 as the best option, achieving the highest average silhouette score of approximately 0.29. Therefore, K = 2 was selected for the final model.
+The silhouette method identified K = 2 as the best option with the highest average silhouette score of approximately 0.29. Therefore, K = 2 was selected for the final model.
 
 
 ### R Libraries
@@ -111,6 +109,10 @@ The silhouette method identified K = 2 as the best option, achieving the highest
 | Cluster 1 | 252 | 57.3% | Higher spending on Fresh and Frozen products |
 | Cluster 2 | 188 | 42.7% | Higher spending on Milk, Grocery, and Detergents and Paper |
 
+
+![K-Means Customer Segmentation](K%20means)
+
+
 ### Average Annual Spending by Cluster
 
 | Product Category | Cluster 1 | Cluster 2 |
@@ -124,33 +126,38 @@ The silhouette method identified K = 2 as the best option, achieving the highest
 
 ### Key Business Insights
 
-- Grocery and Detergents and Paper have a strong positive correlation of 0.92.
-- Cluster 1 customers demonstrate greater demand for Fresh and Frozen products.
-- Cluster 2 customers demonstrate greater demand for Milk, Grocery, and Detergents and Paper.
-- The identified purchasing patterns can support differentiated inventory and marketing strategies.
+ Cluster 1 contains 252 customers (57.3%) who have higher spending on Fresh and Frozen products, while spending on Milk, Grocery, and Detergents_Paper
+ is below average. Cluster 2, however, contains 188 customers (42.7%) and shows higher spending on Milk, Grocery, and Detergents_Paper, with lower spending on Fresh and Frozen products. This analysis provides a useful starting point for understanding wholesale customer purchasing behavior and suggests that businesses should have differentiated inventory planning and marketing strategies for each customer segmentation. 
 
 ### Business Recommendations
 
-- Prioritize Fresh and Frozen inventory availability for Cluster 1.
-- Maintain reliable stock levels of Milk, Grocery, and Detergents and Paper for Cluster 2.
-- Develop targeted promotions and product bundles for each customer segment.
-- Personalize customer service and product recommendations based on purchasing behavior.
+For each customer segment, Wholesale distributors should develop different p
+romotional strategies. For Cluster 1, promotions could focus on Fresh and Fro
+zen products while giving more bundled offers to Milk, Grocery, detergents_pa
+per for cluster 2. These strategies could improve marketing relevance and enc
+ourage repeat purchases. 
+ 
+The differences in purchasing patterns could also help the wholesalers impro
+ve planning. The demand for Fresh and Frozen products should be prioritized a
+nd monitored carefully for cluster 1, especially because these categories may
+ require special storage and careful inventory management. For Cluster 2, dis
+tributors should focus on maintaining reliable availability of Grocery, Milk,
+ and Detergents_Paper products. These strategies will help reduce stockouts a
+nd excess inventory. 
+ 
+The identified clusters could also allow the wholesalers to support more per
+sonalized customer service. Sales teams could tailor recommendations and comm
+unication about the products based on each segment's purchasing patterns. How
+ever, individual customer purchasing histories should also be considered beca
+use not every customer within a cluster has identical needs. 
 
 ## 5. Limitations and Challenges
 
-- The relatively low silhouette score of 0.29 indicates overlapping customer segments.
-- Only 30.15% of total variation is explained by differences between clusters.
-- K-Means clustering is sensitive to outliers and the selected number of clusters.
-- The dataset does not provide detailed purchasing frequency, seasonal demand, or customer profitability information.
-- Annual spending alone may not fully represent individual customer needs.
-
-Future analysis could incorporate additional customer information and alternative clustering algorithms to improve segmentation quality.
+The average silhouette of approximately 0.29 indicates that the clusters are not strongly separated and some customers may have overlapping purchasing behaviors. Besides that, only 30.15% of total variation is explained by differences between clusters. The dataset also does not provide detailed information about purchasing frequency, seasonal demand, or customer profitability. Annual spending itself may not fully represent individual customer needs.
 
 ## 6. Conclusion
 
-The project partially achieved its objective by identifying two broad customer segments with different purchasing behaviors.
-
-The results provide a useful starting point for targeted marketing, inventory planning, and customer relationship management. However, the relatively weak cluster separation suggests that additional analysis is necessary before implementing major business decisions.
+The project achieved its objectives of identifying two broad customer segments with different purchasing behaviors. The results provided a useful starting point for targeted marketing, inventory planning, and customer relationship management. However, the weak cluster separation demonstrated that additional information and analysis should be considered before transforming it into major business decisions.
 
 ## Project Files
 
