@@ -131,25 +131,11 @@ The silhouette method identified K = 2 as the best option with the highest avera
 
 ### Business Recommendations
 
-For each customer segment, Wholesale distributors should develop different p
-romotional strategies. For Cluster 1, promotions could focus on Fresh and Fro
-zen products while giving more bundled offers to Milk, Grocery, detergents_pa
-per for cluster 2. These strategies could improve marketing relevance and enc
-ourage repeat purchases. 
+For each customer segment, Wholesale distributors should develop different promotional strategies. For Cluster 1, promotions could focus on Fresh and Frozen products while giving more bundled offers to Milk, Grocery, detergents_paper for cluster 2. These strategies could improve marketing relevance and encourage repeat purchases. 
  
-The differences in purchasing patterns could also help the wholesalers impro
-ve planning. The demand for Fresh and Frozen products should be prioritized a
-nd monitored carefully for cluster 1, especially because these categories may
- require special storage and careful inventory management. For Cluster 2, dis
-tributors should focus on maintaining reliable availability of Grocery, Milk,
- and Detergents_Paper products. These strategies will help reduce stockouts a
-nd excess inventory. 
+The differences in purchasing patterns could also help the wholesalers improve planning. The demand for Fresh and Frozen products should be prioritized and monitored carefully for cluster 1, especially because these categories may require special storage and careful inventory management. For Cluster 2, distributors should focus on maintaining reliable availability of Grocery, Milk, and Detergents_Paper products. These strategies will help reduce stockouts and excess inventory. 
  
-The identified clusters could also allow the wholesalers to support more per
-sonalized customer service. Sales teams could tailor recommendations and comm
-unication about the products based on each segment's purchasing patterns. How
-ever, individual customer purchasing histories should also be considered beca
-use not every customer within a cluster has identical needs. 
+The identified clusters could also allow the wholesalers to support more personalized customer service. Sales teams could tailor recommendations and communication about the products based on each segment's purchasing patterns. However, individual customer purchasing histories should also be considered because not every customer within a cluster has identical needs. 
 
 ## 5. Limitations and Challenges
 
